@@ -13,13 +13,11 @@ class SwgStorage(
     swgList: List<Swg>,
 ) {
     // A
-    private val swgMap = mutableMapOf<UUID, Swg>()
+    private var swgMap = mapOf<UUID, Swg>()
 
     // A
     init {
-        for (item in swgList) {
-            swgMap[item.id] = item
-        }
+        swgMap = swgList.associateBy { it.id }
     }
 
     // A
@@ -59,7 +57,7 @@ class SwgStorage(
         if (swgMap.containsKey(swg.id)) {
             throw IllegalArgumentException("Акт отгрузки ПГС с идентификатором ${swg.id} уже существует")
         } else {
-            swgMap[swg.id] = swg
+            swgMap = swgMap + (swg.id to swg)
             return swg.id
         }
     }
@@ -215,8 +213,7 @@ class SwgStorage(
         val uuid = generateId(swgMap.keys)
         val swg = makeShipment(newShipment, uuid)
         val newMap = putShipment(swgMap, swg)
-        swgMap.clear()
-        swgMap.putAll(newMap)
+        swgMap = newMap;
 
         return uuid
     }
@@ -262,8 +259,7 @@ class SwgStorage(
     ) {
         val editSwg = updateSwgFields(shipment, editShipment)
         val newMap = putShipment(swgMap, editSwg)
-        swgMap.clear()
-        swgMap.putAll(newMap)
+        swgMap = newMap;
 
         return
     }
