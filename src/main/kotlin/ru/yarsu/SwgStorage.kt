@@ -36,7 +36,7 @@ class SwgStorage(
     // A
     fun getSwgListList(): List<List<String>> {
         val text = mutableListOf<List<String>>()
-        for (item in getSwgList()) {
+        for (item in swgMap.values.toList()) {
             text.add(item.toStringInCsvFile())
         }
         return text
@@ -67,7 +67,7 @@ class SwgStorage(
         page: Int,
         recordsPerPage: Int,
     ): List<Swg> {
-        val swgSort = swgMap.values.toList().sortedWith(compareBy<Swg> { it.shipmentDateTime }.thenBy { it.id })
+        val swgSort = queryShipments(swgMap.values);
         val shipmentsActsPagination = calculatePagination(swgSort, page, recordsPerPage)
 
         return shipmentsActsPagination
@@ -77,7 +77,7 @@ class SwgStorage(
     fun getSwgList(pagParam: PaginationParameters): List<Swg> {
         val page = pagParam.page
         val recordsPerPage = pagParam.recordsPerPage
-        val swgSort = swgMap.values.toList().sortedWith(compareBy<Swg> { it.shipmentDateTime }.thenBy { it.id })
+        val swgSort = queryShipments(swgMap.values);
         val shipmentsActsPagination = calculatePagination(swgSort, page, recordsPerPage)
 
         return shipmentsActsPagination
@@ -85,10 +85,10 @@ class SwgStorage(
 
     // A
     fun getSwgListByTruckId(id: UUID): List<Swg> {
-        val shipmentsActsFilter = swgMap.values.filter { it.dumpTruck == id }
-        val shipmentsActsSort =
-            shipmentsActsFilter.sortedWith(compareByDescending<Swg> { it.shipmentDateTime }.thenByDescending { it.id })
-        return shipmentsActsSort
+        val shipmentsActs = queryShipments(swgMap.values, compareByDescending<Swg> { it.shipmentDateTime }.thenByDescending { it.id }) {
+            it.dumpTruck == id
+        }
+        return shipmentsActs
     }
 
     // A
@@ -111,12 +111,75 @@ class SwgStorage(
         page: Int,
         recordsPerPage: Int,
     ): List<Swg> {
-        val shipmentsActsFilter = swgMap.values.filter { it.swg == type }
-        val shipmentsActsSort =
-            shipmentsActsFilter.sortedWith(compareByDescending<Swg> { it.shipmentDateTime }.thenBy { it.id })
-        val shipmentsActsPagination = calculatePagination(shipmentsActsSort, page, recordsPerPage)
+        val shipmentsActs = queryShipments(swgMap.values, compareByDescending<Swg> { it.shipmentDateTime }.thenBy { it.id }) {
+            it.swg == type
+        }
+        val shipmentsActsPagination = calculatePagination(shipmentsActs, page, recordsPerPage)
 
         return shipmentsActsPagination
+    }
+
+    // A
+    fun getListSwgByType(
+        type: TypeSwg,
+        pagParam: PaginationParameters,
+    ): List<Swg> {
+        val page = pagParam.page
+        val recordsPerPage = pagParam.recordsPerPage
+        val shipmentsActs = queryShipments(swgMap.values, compareByDescending<Swg> { it.shipmentDateTime }.thenBy { it.id }) {
+            it.swg == type
+        }
+        val shipmentsActsPagination = calculatePagination(shipmentsActs, page, recordsPerPage)
+
+        return shipmentsActsPagination
+    }
+
+    // A
+    fun getListSwgForPeriod(
+        from: LocalDate,
+        to: LocalDate,
+        page: Int,
+        recordsPerPage: Int,
+    ): List<Swg> {
+        val shipmentsActs = queryShipments(swgMap.values) {
+            it.shipmentDateTime.toLocalDate() in from..to
+        }
+        val shipmentsActsPagination = calculatePagination(shipmentsActs, page, recordsPerPage)
+
+        return shipmentsActsPagination
+    }
+
+    // A
+    fun getListSwgForPeriod(
+        from: LocalDate,
+        to: LocalDate,
+        pagParam: PaginationParameters,
+    ): List<Swg> {
+        val page = pagParam.page
+        val recordsPerPage = pagParam.recordsPerPage
+        val shipmentsActs = queryShipments(swgMap.values) {
+            it.shipmentDateTime.toLocalDate() in from..to
+        }
+        val shipmentsActsPagination = calculatePagination(shipmentsActs, page, recordsPerPage)
+
+        return shipmentsActsPagination
+    }
+
+    // A
+    fun getListSwgForYear(year: Int): List<Swg> = queryShipments(swgMap.values) {
+        it.shipmentDateTime.year == year
+    }
+
+    // C
+    private fun queryShipments(
+        shipments: Collection<Swg>,
+        comparator: Comparator<Swg> = compareBy<Swg> { it.shipmentDateTime }.thenBy { it.id },
+        predicate: (Swg) -> Boolean = { true },
+    ): List<Swg> {
+        val filtered = shipments.filter(predicate)
+        val sorted = filtered.sortedWith(comparator)
+
+        return sorted
     }
 
     // C
@@ -132,81 +195,6 @@ class SwgStorage(
 
         return list.subList(startIndex, lastIndex).toList()
     }
-
-    // A
-    fun getListSwgByType(
-        type: TypeSwg,
-        pagParam: PaginationParameters,
-    ): List<Swg> {
-        val page = pagParam.page
-        val recordsPerPage = pagParam.recordsPerPage
-        val shipmentsActsFilter = swgMap.values.filter { it.swg == type }
-        val shipmentsActsSort =
-            shipmentsActsFilter.sortedWith(compareByDescending<Swg> { it.shipmentDateTime }.thenBy { it.id })
-        val shipmentsActsPagination = calculatePagination(shipmentsActsSort, page, recordsPerPage)
-
-        return shipmentsActsPagination
-    }
-
-    // A
-    fun getListSwgForPeriod(
-        from: LocalDate,
-        to: LocalDate,
-        page: Int,
-        recordsPerPage: Int,
-    ): List<Swg> {
-        val shipmentsActsSort = swgMap.values.sortedWith(compareBy<Swg> { it.shipmentDateTime }.thenBy { it.id })
-        val shipmentsActsFilter =
-            shipmentsActsSort.filter {
-                (
-                    it.shipmentDateTime.toLocalDate().isAfter(from) ||
-                        it.shipmentDateTime
-                            .toLocalDate()
-                            .isEqual(from)
-                ) &&
-                    (
-                        it.shipmentDateTime.toLocalDate().isBefore(to) ||
-                            it.shipmentDateTime
-                                .toLocalDate()
-                                .isEqual(to)
-                    )
-            }
-        val shipmentsActsPagination = calculatePagination(shipmentsActsFilter, page, recordsPerPage)
-
-        return shipmentsActsPagination
-    }
-
-    // A
-    fun getListSwgForPeriod(
-        from: LocalDate,
-        to: LocalDate,
-        pagParam: PaginationParameters,
-    ): List<Swg> {
-        val page = pagParam.page
-        val recordsPerPage = pagParam.recordsPerPage
-        val shipmentsActsSort = swgMap.values.sortedWith(compareBy<Swg> { it.shipmentDateTime }.thenBy { it.id })
-        val shipmentsActsFilter =
-            shipmentsActsSort.filter {
-                (
-                    it.shipmentDateTime.toLocalDate().isAfter(from) ||
-                        it.shipmentDateTime
-                            .toLocalDate()
-                            .isEqual(from)
-                ) &&
-                    (
-                        it.shipmentDateTime.toLocalDate().isBefore(to) ||
-                            it.shipmentDateTime
-                                .toLocalDate()
-                                .isEqual(to)
-                    )
-            }
-        val shipmentsActsPagination = calculatePagination(shipmentsActsFilter, page, recordsPerPage)
-
-        return shipmentsActsPagination
-    }
-
-    // A
-    fun getListSwgForYear(year: Int): List<Swg> = swgMap.values.filter { it.shipmentDateTime.year == year }
 
     // A
     fun create(newShipment: NewShipment): UUID {
