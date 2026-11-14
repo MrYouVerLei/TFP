@@ -6,7 +6,6 @@ import ru.yarsu.web.routes.v2.NewShipment
 import ru.yarsu.web.routes.v2.PaginationParameters
 import java.io.File
 import java.time.LocalDate
-import java.time.LocalDateTime
 import java.util.UUID
 
 class SwgStorage(
@@ -34,23 +33,14 @@ class SwgStorage(
     fun getSwgList(): List<Swg> = swgMap.values.toList()
 
     // A
-    fun getSwgListList(): List<List<String>> {
-        val text = mutableListOf<List<String>>()
-        for (item in swgMap.values.toList()) {
-            text.add(item.toStringInCsvFile())
-        }
-        return text
-    }
+    fun getSwgListToCsv(): List<List<String>> = reformatSwgListToCsv(swgMap.values)
+
+    // C
+    private fun reformatSwgListToCsv(shipments: Collection<Swg>): List<List<String>> =
+        shipments.map { it.toStringInCsvFile() }
 
     // A
-    fun get(id: UUID): Swg? {
-        for (item in swgMap) {
-            if (item.value.id == id) {
-                return item.value
-            }
-        }
-        return null
-    }
+    fun get(id: UUID): Swg? = swgMap[id]
 
     // A
     fun add(swg: Swg): UUID {
@@ -93,11 +83,11 @@ class SwgStorage(
 
     // A
     fun getShipmentsCountForTrucks(trucksList: List<DumpTruck>): Map<DumpTruck, Int> {
-        return calculateShipmentsCountForTrucks(trucksList, swgMap.values.toList())
+        return calculateShipmentsCountForTrucks(trucksList, swgMap.values)
     }
 
     // C
-    private fun calculateShipmentsCountForTrucks(trucksList: List<DumpTruck>, shipments: List<Swg>): Map<DumpTruck, Int> {
+    private fun calculateShipmentsCountForTrucks(trucksList: List<DumpTruck>, shipments: Collection<Swg>): Map<DumpTruck, Int> {
         val resultMap = mutableMapOf<DumpTruck, Int>()
         for (item in trucksList) {
             resultMap[item] = shipments.count { it.dumpTruck == item.id }
