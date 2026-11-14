@@ -1,11 +1,8 @@
 package ru.yarsu
 
-import com.github.doyaaaaaken.kotlincsv.dsl.csvWriter
 import ru.yarsu.web.routes.v2.EditShipment
 import ru.yarsu.web.routes.v2.NewShipment
-import ru.yarsu.web.routes.v2.PaginationParameters
-import java.io.File
-import java.time.LocalDate
+import ru.yarsu.web.routes.v2.updateSwgFields
 import java.util.UUID
 
 class SwgStorage(
@@ -20,202 +17,14 @@ class SwgStorage(
     }
 
     // A
-    fun writeFile(file: File) {
-        csvWriter().open(file) {
-            writeRow("Id,Title,SWG,Measure,Count,Price,Cost,ShipmentDateTime,Model,Registration,Washing,Manager")
-            for (item in swgMap) {
-                writeRow(item.value.toStringInCsvFile())
-            }
-        }
-    }
-
-    // A
     fun getSwgList(): List<Swg> = swgMap.values.toList()
-
-    // A
-    fun getSwgListToCsv(): List<List<String>> = reformatSwgListToCsv(swgMap.values)
-
-    // C
-    private fun reformatSwgListToCsv(shipments: Collection<Swg>): List<List<String>> =
-        shipments.map { it.toStringInCsvFile() }
 
     // A
     fun get(id: UUID): Swg? = swgMap[id]
 
     // A
-    fun add(swg: Swg): UUID {
-        if (swgMap.containsKey(swg.id)) {
-            throw IllegalArgumentException("Акт отгрузки ПГС с идентификатором ${swg.id} уже существует")
-        } else {
-            swgMap = swgMap + (swg.id to swg)
-            return swg.id
-        }
-    }
-
-    // A
-    fun getSwgList(
-        page: Int,
-        recordsPerPage: Int,
-    ): List<Swg> {
-        val swgSort = queryShipments(swgMap.values);
-        val shipmentsActsPagination = calculatePagination(swgSort, page, recordsPerPage)
-
-        return shipmentsActsPagination
-    }
-
-    // A
-    fun getSwgList(pagParam: PaginationParameters): List<Swg> {
-        val page = pagParam.page
-        val recordsPerPage = pagParam.recordsPerPage
-        val swgSort = queryShipments(swgMap.values);
-        val shipmentsActsPagination = calculatePagination(swgSort, page, recordsPerPage)
-
-        return shipmentsActsPagination
-    }
-
-    // A
-    fun getSwgListByTruckId(id: UUID): List<Swg> {
-        val shipmentsActs = queryShipments(swgMap.values, compareByDescending<Swg> { it.shipmentDateTime }.thenByDescending { it.id }) {
-            it.dumpTruck == id
-        }
-        return shipmentsActs
-    }
-
-    // A
-    fun getShipmentsCountForTrucks(trucksList: List<DumpTruck>): Map<DumpTruck, Int> {
-        return calculateShipmentsCountForTrucks(trucksList, swgMap.values)
-    }
-
-    // C
-    private fun calculateShipmentsCountForTrucks(trucksList: List<DumpTruck>, shipments: Collection<Swg>): Map<DumpTruck, Int> {
-        val resultMap = mutableMapOf<DumpTruck, Int>()
-        for (item in trucksList) {
-            resultMap[item] = shipments.count { it.dumpTruck == item.id }
-        }
-        return resultMap
-    }
-
-    // A
-    fun getListSwgByType(
-        type: TypeSwg,
-        page: Int,
-        recordsPerPage: Int,
-    ): List<Swg> {
-        val shipmentsActs = queryShipments(swgMap.values, compareByDescending<Swg> { it.shipmentDateTime }.thenBy { it.id }) {
-            it.swg == type
-        }
-        val shipmentsActsPagination = calculatePagination(shipmentsActs, page, recordsPerPage)
-
-        return shipmentsActsPagination
-    }
-
-    // A
-    fun getListSwgByType(
-        type: TypeSwg,
-        pagParam: PaginationParameters,
-    ): List<Swg> {
-        val page = pagParam.page
-        val recordsPerPage = pagParam.recordsPerPage
-        val shipmentsActs = queryShipments(swgMap.values, compareByDescending<Swg> { it.shipmentDateTime }.thenBy { it.id }) {
-            it.swg == type
-        }
-        val shipmentsActsPagination = calculatePagination(shipmentsActs, page, recordsPerPage)
-
-        return shipmentsActsPagination
-    }
-
-    // A
-    fun getListSwgForPeriod(
-        from: LocalDate,
-        to: LocalDate,
-        page: Int,
-        recordsPerPage: Int,
-    ): List<Swg> {
-        val shipmentsActs = queryShipments(swgMap.values) {
-            it.shipmentDateTime.toLocalDate() in from..to
-        }
-        val shipmentsActsPagination = calculatePagination(shipmentsActs, page, recordsPerPage)
-
-        return shipmentsActsPagination
-    }
-
-    // A
-    fun getListSwgForPeriod(
-        from: LocalDate,
-        to: LocalDate,
-        pagParam: PaginationParameters,
-    ): List<Swg> {
-        val page = pagParam.page
-        val recordsPerPage = pagParam.recordsPerPage
-        val shipmentsActs = queryShipments(swgMap.values) {
-            it.shipmentDateTime.toLocalDate() in from..to
-        }
-        val shipmentsActsPagination = calculatePagination(shipmentsActs, page, recordsPerPage)
-
-        return shipmentsActsPagination
-    }
-
-    // A
-    fun getListSwgForYear(year: Int): List<Swg> = queryShipments(swgMap.values) {
-        it.shipmentDateTime.year == year
-    }
-
-    // C
-    private fun queryShipments(
-        shipments: Collection<Swg>,
-        comparator: Comparator<Swg> = compareBy<Swg> { it.shipmentDateTime }.thenBy { it.id },
-        predicate: (Swg) -> Boolean = { true },
-    ): List<Swg> {
-        val filtered = shipments.filter(predicate)
-        val sorted = filtered.sortedWith(comparator)
-
-        return sorted
-    }
-
-    // C
-    private fun <T> calculatePagination(list: List<T>, page: Int, recordsPerPage: Int,): List<T> {
-        val startIndex = recordsPerPage * (page - 1)
-        if (startIndex > list.size) {
-            return listOf()
-        }
-        var lastIndex = recordsPerPage * page
-        if (lastIndex > list.size) {
-            lastIndex = list.size
-        }
-
-        return list.subList(startIndex, lastIndex).toList()
-    }
-
-    // A
-    fun create(newShipment: NewShipment): UUID {
-        val uuid = generateId(swgMap.keys)
-        val swg = makeShipment(newShipment, uuid)
-        val newMap = putShipment(swgMap, swg)
-        swgMap = newMap;
-
-        return uuid
-    }
-
-    // C
-    private fun putShipment(map: Map<UUID, Swg>, shipment: Swg): Map<UUID, Swg> {
-        val newMap = map.toMutableMap()
-        newMap[shipment.id] = shipment
-        return newMap
-    }
-
-    // A
-    private fun generateId(ids: Set<UUID>): UUID {
-        var uuid = UUID.randomUUID()
-        while (ids.contains(uuid)) {
-            uuid = UUID.randomUUID()
-        }
-
-        return uuid
-    }
-
-    // C
-    private fun makeShipment(newShipment: NewShipment, uuid: UUID): Swg {
-        return Swg(
+    fun add(newShipment: NewShipment, uuid: UUID): UUID {
+        val swg = Swg(
             uuid,
             newShipment.title,
             newShipment.swg,
@@ -228,33 +37,25 @@ class SwgStorage(
             newShipment.washing,
             newShipment.manager,
         )
+        val newMap = putShipment(swgMap, swg)
+        swgMap = newMap;
+
+        return swg.id
+    }
+
+    // C
+    private fun putShipment(map: Map<UUID, Swg>, shipment: Swg): Map<UUID, Swg> {
+        val newMap = map.toMutableMap()
+        newMap[shipment.id] = shipment
+        return newMap
     }
 
     // A
-    fun edit(
-        shipment: Swg,
-        editShipment: EditShipment,
-    ) {
-        val editSwg = updateSwgFields(shipment, editShipment)
+    fun update(shipment: Swg, editShipment: EditShipment) {
+        val editSwg = shipment.updateSwgFields(editShipment)
         val newMap = putShipment(swgMap, editSwg)
         swgMap = newMap;
 
         return
-    }
-
-    // C
-    private fun updateSwgFields(shipment: Swg, editShipment: EditShipment): Swg {
-        return shipment.copy(
-            title = editShipment.title,
-            swg = editShipment.swg,
-            measure = editShipment.measure,
-            count = editShipment.count,
-            price = editShipment.price,
-            cost = editShipment.cost,
-            shipmentDateTime = editShipment.shipmentDateTime ?: shipment.shipmentDateTime,
-            dumpTruck = editShipment.dumpTruck,
-            washing = editShipment.washing ?: shipment.washing,
-            manager = editShipment.manager
-        )
     }
 }

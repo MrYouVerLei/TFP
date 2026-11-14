@@ -12,10 +12,10 @@ interface PutShipmentOperation {
 }
 
 class PutShipmentOperationImpl(
-    private val swgStorage: SwgStorage,
+    private val storage: SwgStorage,
 ) : PutShipmentOperation {
     override fun edit(
         shipment: Swg,
         editShipment: EditShipment,
-    ) = swgStorage.edit(shipment, editShipment)
+    ) = storage.update(shipment, editShipment)
 }

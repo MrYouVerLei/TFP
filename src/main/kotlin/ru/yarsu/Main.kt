@@ -3,6 +3,7 @@ package ru.yarsu
 import com.beust.jcommander.JCommander
 import com.github.doyaaaaaken.kotlincsv.client.CsvReader
 import com.github.doyaaaaaken.kotlincsv.client.CsvWriter
+import ru.yarsu.web.routes.reformatListToCsv
 import java.io.File
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter.ISO_LOCAL_DATE_TIME
@@ -10,6 +11,7 @@ import java.util.UUID.fromString
 import kotlin.concurrent.thread
 import kotlin.system.exitProcess
 
+// A
 fun main(args: Array<String>) {
     val httpServer = HTTPServerCommand()
 
@@ -46,6 +48,7 @@ fun main(args: Array<String>) {
     }
 }
 
+// A
 fun checkingFileAndEmployeesStorageCreation(fileString: String?): EmployeeStorage {
     if (fileString == null) {
         exitProcess(1)
@@ -59,6 +62,7 @@ fun checkingFileAndEmployeesStorageCreation(fileString: String?): EmployeeStorag
     }
 }
 
+// A
 fun checkingFileAndTrucksStorageCreation(fileString: String?): DumpTruckStorage {
     if (fileString == null) {
         exitProcess(1)
@@ -72,6 +76,7 @@ fun checkingFileAndTrucksStorageCreation(fileString: String?): DumpTruckStorage 
     }
 }
 
+// A
 fun readEmployeesFile(file: File): List<Employee> {
     val employeesList = mutableListOf<Employee>()
     val text = CsvReader().readAllWithHeader(file)
@@ -86,6 +91,7 @@ fun readEmployeesFile(file: File): List<Employee> {
     return employeesList
 }
 
+// A
 fun readTrucksFile(file: File): List<DumpTruck> {
     val trucksList = mutableListOf<DumpTruck>()
     val text = CsvReader().readAllWithHeader(file)
@@ -100,6 +106,7 @@ fun readTrucksFile(file: File): List<DumpTruck> {
     return trucksList
 }
 
+// A
 fun readSwgFile(file: File): List<Swg> {
     val swgList = mutableListOf<Swg>()
     val text = CsvReader().readAllWithHeader(file)
@@ -139,6 +146,7 @@ fun readSwgFile(file: File): List<Swg> {
     return swgList
 }
 
+// A
 fun checkingFileAndSwgStorageCreation(fileString: String?): SwgStorage {
     if (fileString == null) {
         exitProcess(1)
@@ -152,6 +160,7 @@ fun checkingFileAndSwgStorageCreation(fileString: String?): SwgStorage {
     }
 }
 
+// A
 fun writeEmployeesFile(
     storage: EmployeeStorage,
     file: String?,
@@ -170,6 +179,7 @@ fun writeEmployeesFile(
     CsvWriter().writeAll(text, fileObject)
 }
 
+// A
 fun writeSwgFile(
     storage: SwgStorage,
     file: String?,
@@ -195,13 +205,14 @@ fun writeSwgFile(
             "Manager",
         ),
     )
-    val acts = storage.getSwgListList()
+    val acts = reformatListToCsv(storage.getSwgList())
     for (item in acts) {
         text.add(item.toMutableList())
     }
     CsvWriter().writeAll(text, fileObject)
 }
 
+// A
 fun writeTrucksFile(
     storage: DumpTruckStorage,
     file: String?,

@@ -3,6 +3,8 @@ package ru.yarsu.web.routes.v1
 import ru.yarsu.Swg
 import ru.yarsu.SwgStorage
 import ru.yarsu.TypeSwg
+import ru.yarsu.web.routes.calculatePagination
+import ru.yarsu.web.routes.queryShipments
 
 interface GetListSwgByTypeOperation {
     fun get(
@@ -19,5 +21,12 @@ class GetListSwgByTypeOperationImpl(
         type: TypeSwg,
         page: Int,
         recordsPerPage: Int,
-    ) = storage.getListSwgByType(type, page, recordsPerPage)
+    ): List<Swg> {
+        val shipmentsActs = queryShipments(storage.getSwgList(), compareByDescending<Swg> { it.shipmentDateTime }.thenBy { it.id }) {
+            it.swg == type
+        }
+        val shipmentsActsPagination = calculatePagination(shipmentsActs, page, recordsPerPage)
+
+        return shipmentsActsPagination
+    }
 }

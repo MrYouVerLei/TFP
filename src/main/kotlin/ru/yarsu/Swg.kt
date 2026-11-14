@@ -3,6 +3,7 @@ package ru.yarsu
 import java.time.LocalDateTime
 import java.util.UUID
 
+// D
 data class Swg(
     val id: UUID,
     val title: String,
@@ -16,6 +17,7 @@ data class Swg(
     val washing: Boolean,
     val manager: UUID,
 ) {
+    // C
     fun toStringInCsvFile(): List<String> =
         listOf(
             "$id",

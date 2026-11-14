@@ -2,6 +2,8 @@ package ru.yarsu.web.routes.v1
 
 import ru.yarsu.Swg
 import ru.yarsu.SwgStorage
+import ru.yarsu.web.routes.calculatePagination
+import ru.yarsu.web.routes.queryShipments
 import java.time.LocalDate
 
 interface GetListSwgForPeriodOperation {
@@ -21,5 +23,12 @@ class GetListSwgForPeriodOperationImpl(
         to: LocalDate,
         page: Int,
         recordsPerPage: Int,
-    ) = storage.getListSwgForPeriod(from, to, page, recordsPerPage)
+    ): List<Swg> {
+        val shipmentsActs = queryShipments(storage.getSwgList()) {
+            it.shipmentDateTime.toLocalDate() in from..to
+        }
+        val shipmentsActsPagination = calculatePagination(shipmentsActs, page, recordsPerPage)
+
+        return shipmentsActsPagination
+    }
 }
