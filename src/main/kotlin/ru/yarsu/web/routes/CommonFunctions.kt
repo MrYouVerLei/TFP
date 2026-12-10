@@ -18,17 +18,8 @@ fun queryShipments(
 }
 
 // C
-fun <T> calculatePagination(list: List<T>, page: Int, recordsPerPage: Int,): List<T> {
-    val startIndex = recordsPerPage * (page - 1)
-    if (startIndex > list.size) {
-        return listOf()
-    }
-    var lastIndex = recordsPerPage * page
-    if (lastIndex > list.size) {
-        lastIndex = list.size
-    }
-
-    return list.subList(startIndex, lastIndex).toList()
+fun <T> calculatePagination(list: List<T>, page: Int, recordsPerPage: Int): List<T> {
+    return list.drop(recordsPerPage * (page - 1)).take(recordsPerPage)
 }
 
 // A
@@ -42,8 +33,7 @@ fun generateId(ids: List<UUID>): UUID {
 }
 
 // C
-fun reformatListToCsv(list: Collection<Swg>): List<List<String>> =
-    list.map { it.toStringInCsvFile() }
+fun reformatListToCsv(list: Collection<Swg>): List<List<String>> = list.map { it.toStringInCsvFile() }
 
 // C
 fun calculateShipmentsCountForTrucks(trucksList: List<DumpTruck>, shipments: Collection<Swg>): Map<DumpTruck, Int> {
