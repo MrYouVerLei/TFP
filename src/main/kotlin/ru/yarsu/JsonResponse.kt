@@ -7,9 +7,12 @@ import org.http4k.format.Jackson
 import org.http4k.lens.LensFailure
 import org.http4k.lens.WebForm
 import java.io.StringWriter
+import java.time.Month
 import java.time.format.DateTimeFormatter
-import java.util.UUID
+import java.time.format.TextStyle
+import java.util.*
 
+// A
 fun jsonListSwg(
     stringWriter: StringWriter,
     outputGenerator: JsonGenerator,
@@ -34,6 +37,7 @@ fun jsonListSwg(
     return stringWriter.toString()
 }
 
+// A
 fun jsonListSwgBadRequest(
     stringWriter: StringWriter,
     outputGenerator: JsonGenerator,
@@ -55,6 +59,7 @@ fun jsonListSwgBadRequest(
     return stringWriter.toString()
 }
 
+// A
 fun jsonSwgBadRequest(
     stringWriter: StringWriter,
     outputGenerator: JsonGenerator,
@@ -66,7 +71,7 @@ fun jsonSwgBadRequest(
         writeFieldName("error")
         writeString(
             "Некорректный идентификатор акта отгрузки ПГС. Для параметра shipment-id ожидается UUID, " +
-                "но получено значение «$value»",
+                    "но получено значение «$value»",
         )
         writeEndObject()
         flush()
@@ -74,6 +79,7 @@ fun jsonSwgBadRequest(
     return stringWriter.toString()
 }
 
+// A
 fun jsonSwgNotFount(
     stringWriter: StringWriter,
     outputGenerator: JsonGenerator,
@@ -92,6 +98,7 @@ fun jsonSwgNotFount(
     return stringWriter.toString()
 }
 
+// A
 fun jsonUserNotFount(
     stringWriter: StringWriter,
     outputGenerator: JsonGenerator,
@@ -110,6 +117,7 @@ fun jsonUserNotFount(
     return stringWriter.toString()
 }
 
+// A
 fun jsonSwg(
     stringWriter: StringWriter,
     outputGenerator: JsonGenerator,
@@ -145,6 +153,7 @@ fun jsonSwg(
     return stringWriter.toString()
 }
 
+// A
 fun jsonBadRequestNoParameter(
     stringWriter: StringWriter,
     outputGenerator: JsonGenerator,
@@ -161,6 +170,7 @@ fun jsonBadRequestNoParameter(
     return stringWriter.toString()
 }
 
+// A
 fun jsonListSwgByTypeBadRequest(
     stringWriter: StringWriter,
     outputGenerator: JsonGenerator,
@@ -177,6 +187,7 @@ fun jsonListSwgByTypeBadRequest(
     return stringWriter.toString()
 }
 
+// A
 fun jsonListSwgForPeriodBadRequest(
     stringWriter: StringWriter,
     outputGenerator: JsonGenerator,
@@ -194,6 +205,7 @@ fun jsonListSwgForPeriodBadRequest(
     return stringWriter.toString()
 }
 
+// A
 fun jsonReportForYearBadRequest(
     stringWriter: StringWriter,
     outputGenerator: JsonGenerator,
@@ -210,6 +222,7 @@ fun jsonReportForYearBadRequest(
     return stringWriter.toString()
 }
 
+// A
 fun jsonListSwgByType(
     stringWriter: StringWriter,
     outputGenerator: JsonGenerator,
@@ -234,6 +247,7 @@ fun jsonListSwgByType(
     return stringWriter.toString()
 }
 
+// A
 fun jsonListSwgForPeriod(
     stringWriter: StringWriter,
     outputGenerator: JsonGenerator,
@@ -260,6 +274,7 @@ fun jsonListSwgForPeriod(
     return stringWriter.toString()
 }
 
+// A
 fun jsonReportForYear(
     stringWriter: StringWriter,
     outputGenerator: JsonGenerator,
@@ -309,6 +324,7 @@ fun jsonReportForYear(
     return stringWriter.toString()
 }
 
+// C
 fun jsonShipmentsList(swgList: List<Swg>): JsonNode {
     val json = Jackson
     val responseJson = mutableListOf<JsonNode>()
@@ -326,6 +342,7 @@ fun jsonShipmentsList(swgList: List<Swg>): JsonNode {
     return json.array(responseJson)
 }
 
+// C
 fun jsonTrucksList(trucksWithShipmentsCount: Map<DumpTruck, Int>): JsonNode {
     val json = Jackson
     val responseJson = mutableListOf<JsonNode>()
@@ -344,6 +361,7 @@ fun jsonTrucksList(trucksWithShipmentsCount: Map<DumpTruck, Int>): JsonNode {
     return json.array(responseJson)
 }
 
+// C
 fun jsonShipmentsListByPeriod(swgList: List<Swg>): JsonNode {
     val json = Jackson
     val responseJson = mutableListOf<JsonNode>()
@@ -362,6 +380,7 @@ fun jsonShipmentsListByPeriod(swgList: List<Swg>): JsonNode {
     return json.array(responseJson)
 }
 
+// C
 fun jsonError(message: String?): JsonNode {
     val json = Jackson
     val errorJson: JsonNode =
@@ -373,6 +392,7 @@ fun jsonError(message: String?): JsonNode {
     return errorJson
 }
 
+// C
 fun jsonError(lensFailure: LensFailure): JsonNode {
     val invalidErrorsMap =
         mapOf(
@@ -400,6 +420,7 @@ fun jsonError(lensFailure: LensFailure): JsonNode {
                     )
                 }
         }
+
         "Invalid" -> {
             errorJson =
                 if (invalidErrorsMap[
@@ -411,13 +432,13 @@ fun jsonError(lensFailure: LensFailure): JsonNode {
                     json {
                         obj(
                             "Error" to
-                                string(
-                                    invalidErrorsMap[
-                                        lensFailure.failures
-                                            .first()
-                                            .meta.name,
-                                    ].toString(),
-                                ),
+                                    string(
+                                        invalidErrorsMap[
+                                            lensFailure.failures
+                                                .first()
+                                                .meta.name,
+                                        ].toString(),
+                                    ),
                         )
                     }
                 } else {
@@ -428,6 +449,7 @@ fun jsonError(lensFailure: LensFailure): JsonNode {
                     }
                 }
         }
+
         else -> {
             errorJson =
                 json {
@@ -440,6 +462,7 @@ fun jsonError(lensFailure: LensFailure): JsonNode {
     return errorJson
 }
 
+// C
 fun jsonId(id: UUID): JsonNode {
     val json = Jackson
     val errorJson: JsonNode =
@@ -451,6 +474,7 @@ fun jsonId(id: UUID): JsonNode {
     return errorJson
 }
 
+// C
 fun jsonValueError(
     value: String?,
     message: String?,
@@ -466,6 +490,7 @@ fun jsonValueError(
     return errorJson
 }
 
+// C
 fun jsonShipmentNotFound(id: UUID): JsonNode {
     val json = Jackson
     val errorJson: JsonNode =
@@ -478,6 +503,7 @@ fun jsonShipmentNotFound(id: UUID): JsonNode {
     return errorJson
 }
 
+// C
 fun jsonTruckNotFound(id: UUID): JsonNode {
     val json = Jackson
     val errorJson: JsonNode =
@@ -490,6 +516,7 @@ fun jsonTruckNotFound(id: UUID): JsonNode {
     return errorJson
 }
 
+// C
 fun jsonEmployeeNotFound(id: UUID): JsonNode {
     val json = Jackson
     val errorJson: JsonNode =
@@ -502,6 +529,7 @@ fun jsonEmployeeNotFound(id: UUID): JsonNode {
     return errorJson
 }
 
+// C
 fun jsonRegisterInvoice(
     shipmentId: UUID,
     truckId: UUID,
@@ -517,6 +545,7 @@ fun jsonRegisterInvoice(
     return errorJson
 }
 
+// C
 fun jsonShipment(
     shipment: Swg,
     truck: DumpTruck,
@@ -542,53 +571,38 @@ fun jsonShipment(
     return shipmentJson
 }
 
+// C
 fun jsonReport(swgList: List<Swg>): JsonNode {
-    val monthInRussian: List<String> =
-        listOf(
-            "Январь",
-            "Февраль",
-            "Март",
-            "Апрель",
-            "Май",
-            "Июнь",
-            "Июль",
-            "Август",
-            "Сентябрь",
-            "Октябрь",
-            "Ноябрь",
-            "Декабрь",
-        )
-
     val json = Jackson
-    val responseJson = mutableListOf<JsonNode>()
-
-    for (index in monthInRussian.indices) {
-        if (swgList.any { it.shipmentDateTime.monthValue == index + 1 }) {
-            val actsFilterByMonth = swgList.filter { it.shipmentDateTime.monthValue == index + 1 }
-            val reportJson: JsonNode =
-                json {
-                    obj(
-                        "Month" to number(index + 1),
-                        "MonthTitle" to string(monthInRussian[index]),
-                        "Count" to number(actsFilterByMonth.count()),
-                        "Cost" to number(actsFilterByMonth.sumOf { it.cost }),
-                        "Weight" to
+    val responseJson = swgList.sortedBy { it.shipmentDateTime.monthValue }.groupByAndTransform(
+        keySelector = { it.shipmentDateTime.monthValue },
+        transform = { monthIndex, acts ->
+            json {
+                obj(
+                    "Month" to number(monthIndex),
+                    "MonthTitle" to string(
+                        Month.of(monthIndex)
+                            .getDisplayName(TextStyle.FULL_STANDALONE, Locale.forLanguageTag("ru"))
+                            .replaceFirstChar { it.titlecase(Locale.forLanguageTag("ru")) }),
+                    "Count" to number(acts.count()),
+                    "Cost" to number(acts.sumOf { it.cost }),
+                    "Weight" to
                             number(
-                                actsFilterByMonth
+                                acts
                                     .filter { it.measure == UnitOfMeasurement.TON }
                                     .sumOf { it.count },
                             ),
-                        "Volume" to
+                    "Volume" to
                             number(
-                                actsFilterByMonth
+                                acts
                                     .filter { it.measure == UnitOfMeasurement.CUBIC_METER }
                                     .sumOf { it.count },
                             ),
-                    )
-                }
-            responseJson.add(reportJson)
+                )
+            }
         }
-    }
+    )
+
     return json.array(responseJson)
 }
 
@@ -614,6 +628,7 @@ fun jsonShipmentsForDumpTruck(swgList: List<Swg>): JsonNode {
     return json.array(swgListJson)
 }
 
+// C
 fun jsonDumpTruck(
     truck: DumpTruck,
     swgList: List<Swg>,
@@ -634,6 +649,7 @@ fun jsonDumpTruck(
     return truckJson
 }
 
+// C
 fun jsonEmployeesList(employees: List<Employee>): JsonNode {
     val json = Jackson
     val responseJson = mutableListOf<JsonNode>()
@@ -653,6 +669,7 @@ fun jsonEmployeesList(employees: List<Employee>): JsonNode {
     return json.array(responseJson)
 }
 
+// C
 fun jsonErrorsForm(form: WebForm): JsonNode {
     val invalidErrorsMap =
         mapOf(
