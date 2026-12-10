@@ -78,72 +78,57 @@ fun checkingFileAndTrucksStorageCreation(fileString: String?): DumpTruckStorage 
 
 // A
 fun readEmployeesFile(file: File): List<Employee> {
-    val employeesList = mutableListOf<Employee>()
-    val text = CsvReader().readAllWithHeader(file)
-    for (item in text) {
-        val id = fromString(item["Id"])
-        val name = item["Name"] ?: continue
-        val position = item["Position"] ?: continue
-        val regDate = item["RegistrationDateTime"]?.let { LocalDateTime.parse(it, ISO_LOCAL_DATE_TIME) } ?: continue
-        val email = item["Email"] ?: continue
-        employeesList.add(Employee(id, name, position, regDate, email))
+    return CsvReader().readAllWithHeader(file).mapNotNull { item ->
+        val name = item["Name"] ?: return@mapNotNull null
+        val position = item["Position"] ?: return@mapNotNull null
+        val regDate =
+            item["RegistrationDateTime"]?.let { LocalDateTime.parse(it, ISO_LOCAL_DATE_TIME) } ?: return@mapNotNull null
+        val email = item["Email"] ?: return@mapNotNull null
+
+        Employee(fromString(item["Id"]), name, position, regDate, email)
     }
-    return employeesList
 }
 
 // A
 fun readTrucksFile(file: File): List<DumpTruck> {
-    val trucksList = mutableListOf<DumpTruck>()
-    val text = CsvReader().readAllWithHeader(file)
-    for (item in text) {
-        val id = fromString(item["Id"])
-        val model = item["Model"] ?: continue
-        val registration = item["Registration"] ?: continue
-        val capacity = item["Capacity"]?.toDouble() ?: continue
-        val volume = item["Volume"]?.toDouble() ?: continue
-        trucksList.add(DumpTruck(id, model, registration, capacity, volume))
+    return CsvReader().readAllWithHeader(file).mapNotNull { item ->
+        val model = item["Model"] ?: return@mapNotNull null
+        val registration = item["Registration"] ?: return@mapNotNull null
+        val capacity = item["Capacity"]?.toDouble() ?: return@mapNotNull null
+        val volume = item["Volume"]?.toDouble() ?: return@mapNotNull null
+
+        DumpTruck(fromString(item["Id"]), model, registration, capacity, volume)
     }
-    return trucksList
 }
 
 // A
 fun readSwgFile(file: File): List<Swg> {
-    val swgList = mutableListOf<Swg>()
-    val text = CsvReader().readAllWithHeader(file)
-    for (item in text) {
-        val id = fromString(item["Id"])
-        val title = item["Title"] ?: continue
-        val swg: TypeSwg = TypeSwg.entries.find { it.russianName == item["SWG"] } ?: continue
+    return CsvReader().readAllWithHeader(file).mapNotNull { item ->
+        val title = item["Title"] ?: return@mapNotNull null
+        val swg: TypeSwg = TypeSwg.entries.find { it.russianName == item["SWG"] } ?: return@mapNotNull null
         val measure: UnitOfMeasurement =
-            UnitOfMeasurement.entries.find { it.russianName == item["Measure"] } ?: continue
-        val count = item["Count"]?.toDouble() ?: continue
-        val price = item["Price"]?.toDouble() ?: continue
-        val cost = item["Cost"]?.toDouble() ?: continue
+            UnitOfMeasurement.entries.find { it.russianName == item["Measure"] } ?: return@mapNotNull null
+        val count = item["Count"]?.toDouble() ?: return@mapNotNull null
+        val price = item["Price"]?.toDouble() ?: return@mapNotNull null
+        val cost = item["Cost"]?.toDouble() ?: return@mapNotNull null
         val shipmentDateTime =
-            item["ShipmentDateTime"]?.let { LocalDateTime.parse(it.trim(), ISO_LOCAL_DATE_TIME) } ?: continue
-        val dumpTrack = fromString(item["DumpTruck"])
-        val washing = item["Washing"].toBoolean()
-        val manager = fromString(item["Manager"])
+            item["ShipmentDateTime"]?.let { LocalDateTime.parse(it.trim(), ISO_LOCAL_DATE_TIME) }
+                ?: return@mapNotNull null
 
-        if (count > 0 && price > 0 && cost > 0) {
-            swgList.add(
-                Swg(
-                    id,
-                    title,
-                    swg,
-                    measure,
-                    count,
-                    price,
-                    cost,
-                    shipmentDateTime,
-                    dumpTrack,
-                    washing,
-                    manager,
-                ),
-            )
-        }
-    }
-    return swgList
+        Swg(
+            fromString(item["Id"]),
+            title,
+            swg,
+            measure,
+            count,
+            price,
+            cost,
+            shipmentDateTime,
+            fromString(item["DumpTruck"]),
+            item["Washing"].toBoolean(),
+            fromString(item["Manager"]),
+        )
+    }.filter { it.count > 0 && it.price > 0 && it.cost > 0 }
 }
 
 // A
