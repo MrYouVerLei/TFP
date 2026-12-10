@@ -592,6 +592,11 @@ fun jsonReport(swgList: List<Swg>): JsonNode {
     return json.array(responseJson)
 }
 
+fun <T, K, L> Iterable<T>.groupByAndTransform(keySelector: (T) -> K, transform: (K, List<T>) -> L): List<L> {
+    return this.groupBy(keySelector).map { (key, group) -> transform(key, group) }
+}
+
+// C
 fun jsonShipmentsForDumpTruck(swgList: List<Swg>): JsonNode {
     val json = Jackson
     val swgListJson = mutableListOf<JsonNode>()
