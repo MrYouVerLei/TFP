@@ -78,7 +78,9 @@ fun checkingFileAndTrucksStorageCreation(fileString: String?): DumpTruckStorage 
 
 // A
 fun readEmployeesFile(file: File): List<Employee> {
-    return CsvReader().readAllWithHeader(file).mapNotNull { item ->
+    val text = CsvReader().readAllWithHeader(file)
+
+    return text.mapNotNull { item ->
         val name = item["Name"] ?: return@mapNotNull null
         val position = item["Position"] ?: return@mapNotNull null
         val regDate =
@@ -91,7 +93,9 @@ fun readEmployeesFile(file: File): List<Employee> {
 
 // A
 fun readTrucksFile(file: File): List<DumpTruck> {
-    return CsvReader().readAllWithHeader(file).mapNotNull { item ->
+    val text = CsvReader().readAllWithHeader(file)
+
+    return text.mapNotNull { item ->
         val model = item["Model"] ?: return@mapNotNull null
         val registration = item["Registration"] ?: return@mapNotNull null
         val capacity = item["Capacity"]?.toDouble() ?: return@mapNotNull null
@@ -103,7 +107,9 @@ fun readTrucksFile(file: File): List<DumpTruck> {
 
 // A
 fun readSwgFile(file: File): List<Swg> {
-    return CsvReader().readAllWithHeader(file).mapNotNull { item ->
+    val text = CsvReader().readAllWithHeader(file)
+
+    return text.mapNotNull { item ->
         val title = item["Title"] ?: return@mapNotNull null
         val swg: TypeSwg = TypeSwg.entries.find { it.russianName == item["SWG"] } ?: return@mapNotNull null
         val measure: UnitOfMeasurement =
